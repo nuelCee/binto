@@ -1,0 +1,27 @@
+{
+	"runtime": {
+		"package": "onnxruntime-web",
+		"version": "1.31.1",
+		"dir": "tracer/ort-1.31.1/",
+		"module": "ort.webgpu.bundle.min.mjs",
+		"glue": "ort-wasm-simd-threaded.asyncify.mjs",
+		"wasm": "ort-wasm-simd-threaded.asyncify.wasm",
+		"wasmBytes": 28747738,
+		"wasmGz": "ort-wasm-simd-threaded.asyncify.wasm.gz.bin"
+	},
+	"model": {
+		"name": "BiRefNet-V2 lite (DIS5K), half precision",
+		"repo": "ZhengPeng7/BiRefNet-V2_lite-DIS5K",
+		"revision": "d7cd1a5619e74af544957590039dcc3268f68eab",
+		"path": "onnx/model_fp16.onnx",
+		"licences": ["LICENSE", "LICENSE-DINOv3.md"],
+		"sha256": "e43369393a48ff4fd4d3ece9bc5fb42fab89a94777a2115787edae3b87891a31",
+		"bytes": 72118460,
+		"dir": "tracer/birefnet-v2-lite-d7cd1a56/",
+		"file": "model_fp16.onnx",
+		"partBytes": 25165824,
+		"size": 1024,
+		"mean": [0.485, 0.456, 0.406],
+		"std": [0.229, 0.224, 0.225]
+	}
+}

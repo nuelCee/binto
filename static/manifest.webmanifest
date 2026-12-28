@@ -1,0 +1,16 @@
+{
+	"name": "Binto · Gridfinity builder",
+	"short_name": "Binto",
+	"description": "Plan your drawers and pegboards, trace your tools from a photo, and print the Gridfinity bins, baseplates and holders that fit them.",
+	"start_url": "/",
+	"scope": "/",
+	"display": "standalone",
+	"background_color": "#1a1b1c",
+	"theme_color": "#1a1b1c",
+	"icons": [
+		{ "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any" },
+		{ "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" },
+		{ "src": "/icon-512.png", "type": "image/png", "sizes": "512x512" },
+		{ "src": "/icon-maskable-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+	]
+}

@@ -1,0 +1,51 @@
+{
+	"name": "binto",
+	"private": true,
+	"license": "AGPL-3.0-only",
+	"version": "0.0.1",
+	"type": "module",
+	"scripts": {
+		"predev": "node scripts/tracer-files.mjs --soft",
+		"dev": "vite dev",
+		"prebuild": "node scripts/tracer-files.mjs",
+		"build": "vite build",
+		"preview": "vite preview",
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"test": "vitest run"
+	},
+	"devDependencies": {
+		"@cloudflare/workers-types": "^5.20261026.1",
+		"@sveltejs/adapter-static": "^4.0.0",
+		"@sveltejs/kit": "^3.0.0",
+		"@sveltejs/vite-plugin-svelte": "^7.2.0",
+		"@types/opentype.js": "^1.3.8",
+		"@types/three": "^0.186.0",
+		"jpeg-js": "^0.4.4",
+		"onnxruntime-web": "1.31.1",
+		"svelte": "^5.56.7",
+		"svelte-check": "^4.6.0",
+		"typescript": "^6.0.3",
+		"vite": "^8.3.0",
+		"vitest": "^5.0.3",
+		"wrangler": "^4.152.0"
+	},
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
+	},
+	"dependencies": {
+		"@techstark/opencv-js": "^5.0.0-release.1",
+		"@threlte/core": "^8.6.1",
+		"@threlte/extras": "^9.22.0",
+		"fflate": "^0.8.3",
+		"libheif-js": "^1.23.5",
+		"manifold-3d": "^3.5.4",
+		"occt-import-js": "^0.0.23",
+		"opentype.js": "^1.3.4",
+		"posthog-js": "^1.438.21",
+		"svgpath": "^2.6.0",
+		"three": "^0.186.1"
+	}
+}

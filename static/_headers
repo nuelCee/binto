@@ -1,0 +1,7 @@
+# Cloudflare: the build's files are named by their content, so a browser can keep them for good.
+/_app/immutable/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The learned tracer's runtime and model: each folder is named by its version, so they keep for good too.
+/tracer/*
+  Cache-Control: public, max-age=31536000, immutable

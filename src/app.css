@@ -1,0 +1,371 @@
+/*
+ * Benchtop: soft matte plastic, printed-on labels and one orange signal.
+ * Panels are flat and separated by tone plus a hairline edge; depth is kept for
+ * the few things that are physical (the layout "screen" and the 3D preview).
+ */
+:root {
+	color-scheme: light;
+	--bg: #e4e3df;
+	--surface: #f2f1ed;
+	--surface-raised: #fbfaf7;
+	--input: #fbfaf7;
+	--border: #d6d4cf;
+	--border-strong: #9c9d9a;
+	--text: #2e2f31;
+	--text-muted: #6a6b68;
+	--accent: #ff5a1f;
+	--on-accent: #1b1b1c;
+	--accent-soft: rgb(255 90 31 / 0.16);
+	--danger: #c62e2e;
+	--danger-soft: rgb(198 46 46 / 0.14);
+	--seam: #2e2f31;
+
+	/* The two screens (2D layout, 3D stage) follow the theme. Light: a warm drafting
+	   surface, the same grey as the 3D stage, with off-white bins and pockets sunk into them. */
+	--screen: #d9d8d4;
+	--screen-text: #2e2f31;
+	--screen-muted: #6e6f6c;
+	--scanline: rgb(0 0 0 / 0.025);
+	--screen-inset: inset 0 1px 4px rgb(0 0 0 / 0.12);
+	--drawer: #e8e7e3;
+	--drawer-stroke: #9c9d9a;
+	--cell: #dcdbd6;
+	/* A hollow bin's floor: opaque, a step below a solid insert. */
+	--bin: #efeeea;
+	/* A solid insert is an opaque block, so the grid doesn't show through it. */
+	--bin-solid: #fbfaf6;
+	/* Bin edges a mid grey, and walls inside bins lighter still, so neither outweighs the pockets. */
+	--bin-stroke: #80817e;
+	--divider: #b3b2ad;
+	/* Pockets are hatched where they're drawn (as a pegboard shows where a tool goes); this
+	   shade is for what still fills one solid. Their edge a crisp line, mixed so it's opaque in
+	   either theme (a see-through one doubles up with the anti-aliasing and looks blurred). */
+	--cutout: #c2c0ba;
+	--cutout-rim: color-mix(in srgb, var(--screen-text) 40%, var(--bin-solid));
+	/* A pegboard's slots: holes through the board, so the wall behind shows, in shadow. */
+	--slot: #bdbcb7;
+	/* A fader's track: a deep groove, whatever the pockets are. */
+	--track: #3a3b3e;
+	/* The 3D stage, and the nameplate printed on it. */
+	--stage: #d9d8d4;
+	--stage-ink: #1b1b1c;
+	--stage-muted: #5e5f5c;
+	/* The canvas toolbar: a strip of moulded plastic with joined keys. */
+	--strip-top: #fbfaf7;
+	--strip-bottom: #ebeae6;
+	--strip-edge: #c9c8c4;
+	--strip-light: rgb(255 255 255 / 0.9);
+	--key-seam: #bdbcb8;
+	--key-top: #ffffff;
+	--key-bottom: #efeee9;
+	--key-hover-top: #ffffff;
+	--key-hover-bottom: #f6f5f1;
+	--key-pressed: #e2e1dc;
+	--key-off: #b0b1ae;
+	/* A card's header strip and its small keys (back/close, ⋯). */
+	--head-seam: rgb(46 47 49 / 0.1);
+	/* Lettering pressed into plastic (the maker's mark on the toolbar). */
+	--engrave-ink: rgb(46 47 49 / 0.32);
+	--engrave-light: rgb(255 255 255 / 0.95);
+	/* The line between the 2D and 3D screens. */
+	--split-seam: rgb(46 47 49 / 0.25);
+	--head-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9);
+	--hkey-edge: rgb(46 47 49 / 0.16);
+	--hkey-top: #ffffff;
+	--hkey-bottom: #efeee9;
+	--hkey-light: rgb(255 255 255 / 0.9);
+	--hkey-pressed: #e2e1dc;
+	--hkey-pressed-shadow: inset 0 1px 2px rgb(0 0 0 / 0.2);
+	/* Displays (like the zoom figure) are dark windows in both themes. */
+	--display: #1b1c1e;
+	--display-text: #ededea;
+	--guide: #ff8a5c;
+	/* Messages are inverted against the screens, so they stand out from everything else. */
+	--toast: #2b2c2e;
+	--toast-text: #f4f3ef;
+	--toast-muted: rgb(244 243 239 / 0.55);
+
+	/* Floating things (cards, menus, the toolbar) lift off the canvas: a tight contact
+	   shadow plus a soft spread. On light grey it's faint and warm, like a soft studio light. */
+	--shadow-float: 0 1px 2px rgb(46 40 30 / 0.08), 0 6px 16px rgb(46 40 30 / 0.08), 0 18px 40px rgb(46 40 30 / 0.08);
+	--radius-panel: 22px;
+	--font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+	/* Getting started's notes: handwriting, like grease pencil on the bench. */
+	--font-hand: 'Caveat', 'Bradley Hand', cursive;
+	--hand-ink: #2e2f31;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		color-scheme: dark;
+		--hand-ink: #f4e9dc;
+		--bg: #1a1b1c;
+		--surface: #242527;
+		--surface-raised: #2e2f31;
+		--input: #1d1e20;
+		--border: #3a3b3e;
+		--border-strong: #5e5f62;
+		--text: #ededea;
+		--text-muted: #a3a4a1;
+		--accent-soft: rgb(255 90 31 / 0.24);
+		--danger: #ff6b5e;
+		--danger-soft: rgb(255 107 94 / 0.18);
+		--seam: #5e5f62;
+
+		/* Dark: a near-black screen with light lines, and a dark stage. */
+		--screen: #111213;
+		--screen-text: #ededea;
+		--screen-muted: #8e8f8c;
+		--scanline: rgb(255 255 255 / 0.025);
+		--screen-inset: inset 0 1px 4px rgb(0 0 0 / 0.6);
+		--drawer: #1b1c1e;
+		--drawer-stroke: #5a5b5e;
+		--cell: #222326;
+		--bin: #2b2c2f;
+		--bin-solid: #3a3b3e;
+		--bin-stroke: #d9d9d6;
+		--divider: #d9d9d6;
+		--cutout: #17181a;
+		--slot: #050506;
+		--track: #17181a;
+		--stage: #1c1d1f;
+		--stage-ink: #ededea;
+		--stage-muted: #8e8f8c;
+		--strip-top: #2c2d30;
+		--strip-bottom: #222326;
+		--strip-edge: #3a3b3e;
+		--strip-light: rgb(255 255 255 / 0.07);
+		--key-seam: #17181a;
+		--key-top: #36373a;
+		--key-bottom: #2b2c2f;
+		--key-hover-top: #3c3d40;
+		--key-hover-bottom: #313235;
+		--key-pressed: #262729;
+		--key-off: #5e5f62;
+		--head-seam: rgb(0 0 0 / 0.4);
+		/* Dark plastic needs a deeper cut and a brighter edge than light plastic to read. */
+		--engrave-ink: #121314;
+		--engrave-light: rgb(255 255 255 / 0.24);
+		--split-seam: #34353a;
+		--head-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 1px 0 rgb(255 255 255 / 0.04);
+		/* The keys match the canvas toolbar's keys. */
+		--hkey-edge: rgb(0 0 0 / 0.35);
+		--hkey-top: #36373a;
+		--hkey-bottom: #2b2c2f;
+		--hkey-light: rgb(255 255 255 / 0.07);
+		--hkey-pressed: #262729;
+		--hkey-pressed-shadow: inset 0 1px 2px rgb(0 0 0 / 0.25);
+		--toast: #f4f3ef;
+		--toast-text: #1f2022;
+		--toast-muted: rgb(31 32 34 / 0.5);
+		/* On a near-black screen a shadow needs real weight to show at all. */
+		--shadow-float: 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 20px rgb(0 0 0 / 0.35), 0 24px 56px rgb(0 0 0 / 0.3);
+	}
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	height: 100%;
+	background: var(--bg);
+	color: var(--text);
+	font-family: var(--font-sans);
+	font-size: 14px;
+	-webkit-font-smoothing: antialiased;
+}
+
+button,
+select {
+	font: inherit;
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--text);
+	background: var(--surface-raised);
+	border: 1px solid var(--border);
+	border-radius: 999px;
+	min-height: 34px;
+	padding: 0 14px;
+	cursor: pointer;
+}
+
+select {
+	border-radius: 10px;
+	padding: 0 10px;
+}
+
+button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+}
+
+button:hover:not(:disabled) {
+	border-color: var(--border-strong);
+}
+
+button:active:not(:disabled) {
+	transform: translateY(1px);
+}
+
+button:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+
+button.primary {
+	background: var(--accent);
+	border-color: transparent;
+	color: var(--on-accent);
+	font-weight: 600;
+}
+
+button.primary:hover:not(:disabled) {
+	border-color: transparent;
+	filter: brightness(1.05);
+}
+
+button.danger {
+	color: var(--danger);
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+input[type='checkbox'],
+input[type='range'] {
+	accent-color: var(--accent);
+}
+
+/* Printed-on label: small spaced capitals, like the markings on hardware. */
+.label-print {
+	font-family: var(--font-mono);
+	font-size: 10.5px;
+	font-weight: 500;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--text-muted);
+}
+
+/* A row of keys with dark seams between them; the active key carries the signal light. */
+.segmented {
+	display: grid;
+	grid-auto-columns: 1fr;
+	grid-auto-flow: column;
+	gap: 1px;
+	border: 1px solid var(--seam);
+	border-radius: 12px;
+	background: var(--seam);
+	overflow: hidden;
+}
+
+.segmented button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	border: 0;
+	border-radius: 0;
+	background: var(--surface-raised);
+}
+
+.segmented button[aria-checked='true']::before {
+	content: '';
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: var(--accent);
+}
+
+/* A printed legend over a control (fields have their own, matching this). */
+.legend-field {
+	display: grid;
+	gap: 8px;
+}
+.legend {
+	font-family: var(--font-mono);
+	font-size: 10px;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--text-muted);
+}
+/* Lit while its control is being set (typed into, slid), not for a choice between keys. */
+.legend-field:focus-within:not(:has(.segmented:focus-within)) .legend {
+	color: var(--accent);
+}
+
+.readout {
+	font-family: var(--font-mono);
+	font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	button:active:not(:disabled) {
+		transform: none;
+	}
+}
+
+/* --- Inside the floating cards, controls are keys like the canvas toolbar's: domed,
+   joined by seams, and they sink when pressed. */
+
+/* A key row: the chosen key stays pressed in, like a latching switch. */
+.card .segmented {
+	border-color: var(--key-seam);
+	border-radius: 10px;
+	background: var(--key-seam);
+}
+.card .segmented button {
+	background: linear-gradient(var(--key-top), var(--key-bottom));
+	box-shadow: inset 0 1px 0 var(--strip-light);
+}
+.card .segmented button:hover:not(:disabled) {
+	background: linear-gradient(var(--key-hover-top), var(--key-hover-bottom));
+}
+.card .segmented button[aria-checked='true'],
+.card .segmented button:active:not(:disabled) {
+	transform: none;
+	background: var(--key-pressed);
+	box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.25);
+}
+
+/* A single key. */
+.card button.key {
+	border: 1px solid var(--key-seam);
+	border-radius: 10px;
+	background: linear-gradient(var(--key-top), var(--key-bottom));
+	box-shadow: inset 0 1px 0 var(--strip-light);
+}
+.card button.key:hover:not(:disabled) {
+	border-color: var(--key-seam);
+	background: linear-gradient(var(--key-hover-top), var(--key-hover-bottom));
+}
+.card button.key:active:not(:disabled) {
+	transform: none;
+	background: var(--key-pressed);
+	box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.25);
+}
+
+/* The main action: an orange key, lit along its top edge. */
+.card button.primary {
+	min-height: 40px;
+	border: 1px solid color-mix(in srgb, var(--accent) 75%, black);
+	border-radius: 12px;
+	background: linear-gradient(color-mix(in srgb, var(--accent) 82%, white), var(--accent));
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+.card button.primary:hover:not(:disabled) {
+	border-color: color-mix(in srgb, var(--accent) 75%, black);
+	filter: brightness(1.04);
+}
+.card button.primary:active:not(:disabled) {
+	transform: none;
+	background: color-mix(in srgb, var(--accent) 88%, black);
+	box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.3);
+}
