@@ -12,6 +12,8 @@ export const ICONS = {
 	privacy: '<path d="M12 3.5 18.5 6v5.5c0 4.2-2.8 7.4-6.5 9-3.7-1.6-6.5-4.8-6.5-9V6z"/>',
 	steps: '<circle class="dot" cx="6.5" cy="7" r="1.4"/><circle class="dot" cx="6.5" cy="12" r="1.4"/><circle class="dot" cx="6.5" cy="17" r="1.4"/><path d="M10.5 7h8M10.5 12h8M10.5 17h5"/>',
 	info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle class="dot" cx="12" cy="7.9" r="1.1"/>',
+	// GitHub's mark, in Binto's line: where the code lives.
+	github: '<path d="M9.25 21v-3.4C6.2 17.2 3.75 15.4 3.75 11.3c0-1.4.45-2.6 1.3-3.55C4.7 6.6 4.75 5.3 5.25 4c1.45.05 2.75.7 3.8 1.5 1.9-.5 4-.5 5.9 0C16 4.7 17.3 4.05 18.75 4c.5 1.3.55 2.6.2 3.75.85.95 1.3 2.15 1.3 3.55 0 4.1-2.45 5.9-5.5 6.3V21"/><path d="M9.25 18.9c-2.35.7-3.05-.6-3.65-1.4-.4-.5-.9-.9-1.7-1.1"/>',
 	warning: '<path d="M10.3 5a2 2 0 0 1 3.4 0l6.9 12a2 2 0 0 1-1.7 3H5.1a2 2 0 0 1-1.7-3z"/><path d="M12 9.5v4.5"/><circle class="dot" cx="12" cy="16.9" r="1.1"/>',
 	external: '<path d="M8.5 15.5 15.5 8.5M10 8.5h5.5V14"/>',
 	back: '<path d="M14 6.5 8.5 12l5.5 5.5"/>',

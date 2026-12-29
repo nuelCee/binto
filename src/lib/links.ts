@@ -4,3 +4,6 @@
  */
 export const SUPPORT_URL = '';
 export const FEATURE_REQUEST_URL = '';
+
+/** Binto's code, open source on GitHub: linked from the menu. */
+export const SOURCE_URL = 'https://github.com/nuelCee/binto';

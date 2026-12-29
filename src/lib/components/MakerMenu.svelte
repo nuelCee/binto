@@ -2,14 +2,14 @@
 	import Icon from '#lib/icons/Icon.svelte';
 	import { tip } from '#lib/state/tips.svelte.ts';
 	import { onboarding } from '#lib/state/onboarding.svelte.ts';
-	import { FEATURE_REQUEST_URL, SUPPORT_URL } from '#lib/links.ts';
+	import { FEATURE_REQUEST_URL, SOURCE_URL, SUPPORT_URL } from '#lib/links.ts';
 	import { WORDMARK, WORDMARK_B, WORDMARK_DOT, WORDMARK_VIEWBOX } from '#lib/icons/wordmark.ts';
 
 	/**
 	 * The maker's mark doubles as the app menu, like the logo in design tools: click it
 	 * for the things you need now and then (about Binto, privacy, opening and downloading layout
-	 * files; download is on the toolbar too), and the ways to back Binto or ask for something it
-	 * doesn't do yet. Getting started is here only until it's finished, to bring back if hidden.
+	 * files; download is on the toolbar too), its code on GitHub, and the ways to back Binto or ask
+	 * for something it doesn't do yet. Getting started is here only until it's finished, to bring back if hidden.
 	 */
 	/** `compact`: just the b and its dot, for a narrow toolbar. */
 	let {
@@ -75,8 +75,13 @@
 			<button role="menuitem" onclick={() => choose(onsave)}>
 				<Icon name="download" />Download .binto<kbd>{mod}S</kbd>
 			</button>
-			{#if SUPPORT_URL || FEATURE_REQUEST_URL}
+			{#if SOURCE_URL || SUPPORT_URL || FEATURE_REQUEST_URL}
 				<hr />
+			{/if}
+			{#if SOURCE_URL}
+				<a role="menuitem" href={SOURCE_URL} target="_blank" rel="noopener" onclick={() => (open = false)}>
+					<Icon name="github" />Code on GitHub
+				</a>
 			{/if}
 			{#if FEATURE_REQUEST_URL}
 				<a role="menuitem" href={FEATURE_REQUEST_URL} target="_blank" rel="noopener" onclick={() => (open = false)}>
