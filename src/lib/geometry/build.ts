@@ -1,6 +1,7 @@
 import type { CrossSection, Manifold, ManifoldToplevel, Vec3 } from 'manifold-3d/manifold';
 import type { Font } from 'opentype.js';
-import { computeGrid, cutoutLabelRow, labelCentre, labelRow, tapeArea, type RoundedSpot } from '../gridfinity/layout';
+import { gripOutline } from '../gridfinity/grip';
+import { computeGrid, cutoutLabelRow, labelCentre, labelRow, plateFloor, tapeArea, type RoundedSpot } from '../gridfinity/layout';
 import { compartments, wallsOf } from '../gridfinity/walls';
 import {
 	BASEPLATE,
@@ -14,6 +15,7 @@ import {
 	FLOOR,
 	FOOT,
 	GRID,
+	GRIP,
 	HEIGHT_UNIT,
 	MAGNET,
 	STACKING_LIP,
@@ -213,11 +215,39 @@ export function createBuilder(
 		/** How far (mm) a cutout's traced outline may move when thinned out. */
 	const OUTLINE_TOLERANCE = 0.02;
 
-		function cutoutSolid(c: Cutout, bin: Bin, top: number): Manifold {
+	/**
+	 * A cutout's pocket seen from above, in its own frame (y up here), before it's turned: the
+	 * tool's shape, and its finger grip if it has one, made one outline. Where the grip meets the
+	 * tool the corner between them is filled to a soft curve (GRIP.blend), only there: the rest of
+	 * the tool's outline is left as traced.
+	 */
+	function cutoutSection(c: Cutout): CrossSection {
 		let cs: CrossSection;
 		if (c.shape === 'circle') cs = keep(CrossSection.circle(c.width / 2, 64));
 		else if (c.shape === 'outline') cs = outline(c);
 		else cs = roundedRect(c.width, c.height, c.cornerRadius);
+		const bar = gripOutline(c);
+		if (!bar) return cs;
+		const grip = keep(new CrossSection([bar.map(([x, y]) => [x, -y] as Vec2)], 'EvenOdd'));
+		const both = keep(cs.add(grip));
+		const b = GRIP.blend;
+		const close = (shape: CrossSection) => keep(keep(shape.offset(b, 'Round', 2, 48)).offset(-b, 'Round', 2, 48));
+		// The corners the grip makes with the tool, not the tool's own (a notch in it stays a notch).
+		const joins = keep(close(both).subtract(close(cs)));
+		const near = keep(grip.offset(b, 'Round', 2, 32));
+		const blended = keep(both.add(keep(joins.intersect(near))));
+		return keep(new CrossSection((blended.toPolygons() as Vec2[][]).map((poly) => thin(poly, OUTLINE_TOLERANCE)), 'Positive'));
+	}
+
+	/** That outline as the 2D editor draws it: polygons in the cutout's frame, y down. */
+	function cutoutOutline(c: Cutout): Vec2[][] {
+		const polys = (cutoutSection(c).toPolygons() as Vec2[][]).map((poly) => poly.map(([x, y]) => [x, -y] as Vec2));
+		release();
+		return polys;
+	}
+
+	function cutoutSolid(c: Cutout, bin: Bin, top: number): Manifold {
+		let cs = cutoutSection(c);
 		if (c.rotation) cs = keep(cs.rotate(-c.rotation));
 		cs = keep(cs.translate([c.x - (bin.w * GRID) / 2, -(c.y - (bin.d * GRID) / 2)]));
 		const pocket = prism(cs, top - c.depth, top + 1);
@@ -555,21 +585,37 @@ export function createBuilder(
 		const grid = computeGrid(drawer);
 		const W = drawer.width - 2 * DRAWER_CLEARANCE;
 		const D = drawer.depth - 2 * DRAWER_CLEARANCE;
-		const h = BASEPLATE.height;
+		// With magnets, a floor under the pockets holds them, and the pockets start on top of it.
+		const f = plateFloor(drawer);
+		const h = f + BASEPLATE.height;
 		let plate = keep(prism(roundedRect(W, D, 1), 0, h).translate([drawer.width / 2, -drawer.depth / 2, 0]));
 
 		const r = BASEPLATE.cornerRadius;
 		const i2 = BASEPLATE.topChamfer;
 		const i1 = i2 + BASEPLATE.bottomChamfer;
-		const z1 = BASEPLATE.bottomChamfer;
+		const z1 = f + BASEPLATE.bottomChamfer;
 		const z2 = z1 + BASEPLATE.straight;
 		const bottom = roundedRect(GRID - 2 * i1, GRID - 2 * i1, r - i1);
 		const mid = roundedRect(GRID - 2 * i2, GRID - 2 * i2, r - i2);
 		const top = roundedRect(GRID, GRID, r);
-		// Open-bottom pocket: bins rest on the drawer floor through the plate.
-		const pocket = keep(
-			Manifold.union([prism(bottom, -1, 0.01), loft(bottom, 0, mid, z1), prism(mid, z1, z2), loft(mid, z2, top, h), prism(top, h - 0.01, h + 1)])
-		);
+		const parts = [loft(bottom, f, mid, z1), prism(mid, z1, z2), loft(mid, z2, top, h), prism(top, h - 0.01, h + 1)];
+		if (f) {
+			// A magnet under each corner of a bin's foot, set down into the floor from its top. Between
+			// them the floor is opened in a cross, wall to wall, leaving a pad round each magnet for the
+			// foot to stand on.
+			const m = MAGNET.offset;
+			const hole = keep(keep(Manifold.cylinder(MAGNET.depth + 0.01, MAGNET.diameter / 2, MAGNET.diameter / 2, 48)).translate([0, 0, f - MAGNET.depth]));
+			for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) parts.push(keep(hole.translate([sx * m, sy * m, 0])));
+			const side = GRID - 2 * i1;
+			const arm = 2 * (m - MAGNET.diameter / 2 - MAGNET.wall);
+			const cross = keep(CrossSection.union(keep(CrossSection.square([side, arm], true)), keep(CrossSection.square([arm, side], true))));
+			// The pads' corners rounded, as the pockets' are.
+			parts.push(prism(keep(keep(cross.offset(MAGNET.wall, 'Round', 2, 32)).offset(-MAGNET.wall, 'Round', 2, 32)), -1, f + 0.01));
+		} else {
+			// Open-bottom pocket: bins rest on the drawer floor through the plate.
+			parts.push(prism(bottom, -1, 0.01));
+		}
+		const pocket = keep(Manifold.union(parts));
 		const shapes = rounded.map((s) => ({
 			s,
 			outline: prism(
@@ -605,7 +651,7 @@ export function createBuilder(
 		const plate = baseplateSolid(drawer, rounded);
 		const meshes = pieces.map((p) => {
 			const box = keep(
-				Manifold.cube([p.x1 - p.x0, p.y1 - p.y0, BASEPLATE.height + 2]).translate([p.x0, -p.y1, -1])
+				Manifold.cube([p.x1 - p.x0, p.y1 - p.y0, plateFloor(drawer) + BASEPLATE.height + 2]).translate([p.x0, -p.y1, -1])
 			);
 			const cx = (p.x0 + p.x1) / 2;
 			const cy = -(p.y0 + p.y1) / 2;
@@ -732,7 +778,7 @@ export function createBuilder(
 		return out;
 	}
 
-	return { bin, binLabel, baseplate, baseplatePieces, baseplateTest, fitTest, offsetOutline };
+	return { bin, binLabel, baseplate, baseplatePieces, baseplateTest, fitTest, offsetOutline, cutoutOutline };
 }
 
 /** "0.75", "1.0", "0.5": short enough to fit, and always reads as a measurement. */

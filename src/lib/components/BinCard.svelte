@@ -4,7 +4,7 @@
 	import { binName } from '#lib/export/actions.ts';
 	import { binIcon } from '#lib/icons/binIcons.ts';
 	import { binDownloadsAs3mf, downloadBin, printBins } from '#lib/export/print.ts';
-	import { bodyHeight, heightHeld, isWholeUnits, layerOf, maxHeightUnits, stackOn, stackRise } from '#lib/gridfinity/layout.ts';
+	import { bodyHeight, drawerRoom, heightHeld, isWholeUnits, layerOf, maxHeightUnits, stackOn, stackRise } from '#lib/gridfinity/layout.ts';
 	import { setDividerCount } from '#lib/gridfinity/walls.ts';
 	import { HEIGHT_UNIT, STACKING_LIP } from '#lib/gridfinity/spec.ts';
 	import type { Bin, Cutout } from '#lib/gridfinity/types.ts';
@@ -81,7 +81,7 @@
 	 * label still clicks onto whole units within a millimetre of one.
 	 */
 	const SNAP_MM = 1;
-	const maxMm = $derived(bin.lip ? maxUnits * HEIGHT_UNIT : Math.max(HEIGHT_UNIT, editor.layout.drawer.height - (base ?? 0) - above));
+	const maxMm = $derived(bin.lip ? maxUnits * HEIGHT_UNIT : Math.max(HEIGHT_UNIT, drawerRoom(editor.layout.drawer) - (base ?? 0) - above));
 	const whole = $derived(isWholeUnits(bin));
 	const units = $derived(Math.round(bin.heightUnits));
 
@@ -167,10 +167,6 @@
 		{#if bin.cutouts.length}
 			<button onclick={() => editor.fitBinToCutouts(bin.id)}><Icon name="fit" />Fit bin to its tools</button>
 		{/if}
-		<button role="menuitemcheckbox" aria-checked={bin.magnets} onclick={() => (editor.checkpoint(), (bin.magnets = !bin.magnets))}>
-			<Icon name="magnet" />Magnet holes (6×2 mm)
-			{#if bin.magnets}<span class="on"><Icon name="check" /></span>{/if}
-		</button>
 		<button disabled={busy !== null} onclick={() => run('stl', () => downloadBin($state.snapshot(bin), editor.layout.corners))}>
 			<Icon name="download" />Download {binDownloadsAs3mf(bin) ? '3MF' : 'STL'}
 		</button>
@@ -415,10 +411,6 @@
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		gap: 16px 20px;
-	}
-	.on {
-		margin-left: auto;
-		color: var(--accent);
 	}
 	.failed {
 		display: grid;

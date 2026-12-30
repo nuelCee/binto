@@ -40,9 +40,15 @@ export function computeGrid(drawer: Drawer): Grid {
 	};
 }
 
+/** How far up the bins on the floor stand: on the drawer's own floor, or on a magnet baseplate's. */
+export const plateFloor = (drawer: Pick<Drawer, 'magnets'>): number => (drawer.magnets ? MAGNET.floor : 0);
+
+/** The height bins have in a drawer, from where they stand to its top. */
+export const drawerRoom = (drawer: Pick<Drawer, 'height' | 'magnets'>): number => drawer.height - plateFloor(drawer);
+
 /** Tallest bin, in height units, that fits under the drawer's height, with or without a stacking lip on top. */
 export function maxHeightUnits(drawer: Drawer, lip: boolean): number {
-	return Math.max(0, Math.floor((drawer.height - (lip ? STACKING_LIP.height : 0)) / HEIGHT_UNIT + 1e-9));
+	return Math.max(0, Math.floor((drawerRoom(drawer) - (lip ? STACKING_LIP.height : 0)) / HEIGHT_UNIT + 1e-9));
 }
 
 /**
@@ -412,8 +418,25 @@ export function outOfBoundsBins(layout: DrawerLayout, grid: Grid): Bin[] {
 	const bases = binBases(layout.bins);
 	return layout.bins.filter((b) => {
 		const base = bases.get(b.id);
-		return !inBounds(b, grid) || base == null || base + binHeight(b) > layout.drawer.height + 1e-6;
+		return !inBounds(b, grid) || base == null || base + binHeight(b) > drawerRoom(layout.drawer) + 1e-6;
 	});
+}
+
+/**
+ * Lower the bins that reach past the drawer's top until they fit under it (down to one unit):
+ * from the top layer down, so what a stack is over by comes off its top bin. One with a lip, or
+ * in whole units, stays in whole units.
+ */
+export function lowerToFit(layout: Pick<DrawerLayout, 'drawer' | 'bins'>) {
+	for (const bin of [...layout.bins].sort((a, b) => layerOf(b) - layerOf(a))) {
+		const base = binBases(layout.bins).get(bin.id);
+		// (An imported one is as tall as its model is.)
+		if (base == null || bin.model) continue;
+		const over = base + binHeight(bin) - drawerRoom(layout.drawer);
+		if (over <= 1e-6) continue;
+		const mm = bodyHeight(bin) - over;
+		bin.heightUnits = Math.max(1, bin.lip || isWholeUnits(bin) ? Math.floor(mm / HEIGHT_UNIT + 1e-9) : mm / HEIGHT_UNIT);
+	}
 }
 
 /** Width/depth (mm) a cutout occupies once rotated and grown by its clearance. */

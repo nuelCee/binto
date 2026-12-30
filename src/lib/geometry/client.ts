@@ -144,6 +144,11 @@ export function offsetOutline(polys: Vec2[][], steps: number[]): Promise<Vec2[][
 	return send<Vec2[][]>({ kind: 'offsetOutline', polys, steps });
 }
 
+/** A cutout's pocket as it's cut, its finger grip made one with it: polygons in its own frame, y down (see `cutoutSection` in build.ts). */
+export function cutoutOutline(cutout: Cutout): Promise<Vec2[][]> {
+	return send<Vec2[][]>({ kind: 'cutoutOutline', cutout });
+}
+
 /** The baseplate test's strips (see testStrips), across then along, each centred on the origin (built on demand). */
 export function buildBaseplateTest(drawer: Drawer, strips: { across: PlatePiece[]; along: PlatePiece[] }): Promise<MeshData[]> {
 	return send<MeshData[]>({ kind: 'baseplateTest', drawer, strips });

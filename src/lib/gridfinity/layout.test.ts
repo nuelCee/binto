@@ -12,6 +12,16 @@ describe('computeGrid', () => {
 		expect(g.maxHeightUnits).toBe(8);
 	});
 
+	it('leaves less room for bins over a magnet baseplate, whose floor they stand on', () => {
+		// 63 mm takes nine units on the drawer's own floor, and eight on a plate 3 mm up.
+		expect(computeGrid({ width: 400, depth: 300, height: 63 }).maxHeightUnits).toBe(9);
+		expect(computeGrid({ width: 400, depth: 300, height: 63, magnets: true }).maxHeightUnits).toBe(8);
+		const drawer = { width: 400, depth: 300, height: 63, magnets: true };
+		const tall = createBin({ x: 0, y: 0, w: 1, d: 1 }, 9);
+		expect(outOfBoundsBins({ drawer, baseplate: true, bins: [tall] }, computeGrid(drawer))).toEqual([tall]);
+		expect(outOfBoundsBins({ drawer: { ...drawer, magnets: false }, baseplate: true, bins: [tall] }, computeGrid(drawer))).toEqual([]);
+	});
+
 	it('fills the drawer to its walls', () => {
 		// 84 mm is exactly 2 cells: the plate is made at the size typed, with no gap
 		expect(computeGrid({ width: 84, depth: 83.9, height: 7 }).cols).toBe(2);

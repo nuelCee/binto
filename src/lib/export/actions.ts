@@ -1,6 +1,6 @@
 import { formatClearance } from '../geometry/build';
 import { binShape, labelShape, buildBaseplate, buildBaseplatePieces, buildBaseplateTest, buildBin, buildBinLabel, buildFitTest, holdModel, modelFile } from '../geometry/client';
-import { binBases, bodyHeight, computeGrid, isWholeUnits, labelInlaid, roundedSpots } from '../gridfinity/layout';
+import { binBases, bodyHeight, computeGrid, isWholeUnits, labelInlaid, plateFloor, roundedSpots } from '../gridfinity/layout';
 import { BASEPLATE_TEST, BIN_CLEARANCE, GRID } from '../gridfinity/spec';
 import { splitBaseplate, testStrips } from '../gridfinity/split';
 import type { Bin, CornerStyle, Cutout, Drawer, DrawerLayout, Project } from '../gridfinity/types';
@@ -43,7 +43,7 @@ async function layoutParts(layout: DrawerLayout, dx = 0, prefix = ''): Promise<N
 		layout.bins.map(async (bin) => ({
 			name: prefix + binName(bin),
 			mesh: await buildBin(bin, layout.corners),
-			offset: [dx + grid.offsetX + (bin.x + bin.w / 2) * GRID, -(grid.offsetY + (bin.y + bin.d / 2) * GRID), bases.get(bin.id) ?? 0] as [
+			offset: [dx + grid.offsetX + (bin.x + bin.w / 2) * GRID, -(grid.offsetY + (bin.y + bin.d / 2) * GRID), plateFloor(layout.drawer) + (bases.get(bin.id) ?? 0)] as [
 				number,
 				number,
 				number

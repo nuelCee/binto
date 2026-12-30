@@ -128,8 +128,24 @@ export const MAGNET = {
 	diameter: 6.5,
 	depth: 2.4,
 	/** Offset of each hole from the cell centre, on both axes. */
-	offset: 13
+	offset: 13,
+	/**
+	 * A baseplate with magnets: the floor under its pockets that holds them (the hole's depth and
+	 * a skin under it), which the bins then stand on; and the plastic kept round each hole where
+	 * the floor is opened up between them.
+	 */
+	floor: 3,
+	wall: 2
 };
+
+/**
+ * A finger grip: the pocket widened across a tool, both sides, to pinch it out by. How wide the
+ * widening is (a fingertip, and always wider than it is deep), how far past the tool it reaches
+ * each side, the most it reaches when it's pulled out to one side, its corners (how far round
+ * each goes, and how square: a squircle, between a rounded square and a round end), and how
+ * softly it runs into the tool's outline.
+ */
+export const GRIP = { width: 20, reach: 8, most: 12, corner: 7, squircle: 3, blend: 4 };
 
 /**
  * Gap left between the baseplate and the drawer walls, per side. None: the plate is made at

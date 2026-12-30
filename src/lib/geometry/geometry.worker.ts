@@ -15,6 +15,7 @@ export type GeometryRequest =
 	| { id: number; kind: 'baseplate'; drawer: Drawer; rounded: RoundedSpot[] }
 	| { id: number; kind: 'fitTest'; cutout: Cutout; clearances: number[] }
 	| { id: number; kind: 'offsetOutline'; polys: Vec2[][]; steps: number[] }
+	| { id: number; kind: 'cutoutOutline'; cutout: Cutout }
 	| { id: number; kind: 'baseplatePieces'; drawer: Drawer; pieces: PlatePiece[]; rounded: RoundedSpot[] }
 	| { id: number; kind: 'baseplateTest'; drawer: Drawer; strips: { across: PlatePiece[]; along: PlatePiece[] } }
 	/** An STL someone brought in: what it's like, or its mesh, placed as a bin or a holder. */
@@ -37,8 +38,8 @@ self.onmessage = async (e: MessageEvent<GeometryRequest>) => {
 	const req = e.data;
 	try {
 		const builder = await ready;
-		if (req.kind === 'offsetOutline') {
-			const polygons = builder.offsetOutline(req.polys, req.steps);
+		if (req.kind === 'offsetOutline' || req.kind === 'cutoutOutline') {
+			const polygons = req.kind === 'cutoutOutline' ? builder.cutoutOutline(req.cutout) : builder.offsetOutline(req.polys, req.steps);
 			self.postMessage({ id: req.id, ok: true, polygons } satisfies GeometryResponse);
 			return;
 		}

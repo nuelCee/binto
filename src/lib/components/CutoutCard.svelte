@@ -16,6 +16,7 @@
 	import Card from './Card.svelte';
 	import Fader from './Fader.svelte';
 	import FitTest from './FitTest.svelte';
+	import GripPad from './GripPad.svelte';
 	import Knob from './Knob.svelte';
 	import NumberField from './NumberField.svelte';
 	import Toggle from './Toggle.svelte';
@@ -304,6 +305,20 @@
 		title="A 45° edge round the top of the pocket, so what goes in drops in easily"
 		onchange={(on) => (cutout.chamfer = on)}
 	/>
+	<!-- Switched on, the grip is across the tool's middle; the pad under it moves it. -->
+	<div class="grip-group">
+		<Toggle
+			label="Finger grip"
+			checked={!!cutout.grip}
+			title="The pocket widened across the tool, both sides, for a thumb and a finger"
+			onchange={(on) => (cutout.grip = on ? { x: 0, y: 0 } : undefined)}
+		/>
+		{#if cutout.grip}
+			<div transition:slide={{ duration: 160 }}>
+				<GripPad {cutout} onstart={() => editor.checkpoint()} onchange={(at) => (cutout.grip = at)} />
+			</div>
+		{/if}
+	</div>
 
 	{#if cutout.shape === 'outline'}
 		<button class="key page-link" onclick={() => (page = 'fit')}>
@@ -445,7 +460,8 @@
 		padding-inline: 8px;
 		white-space: nowrap;
 	}
-	.label-group {
+	.label-group,
+	.grip-group {
 		display: grid;
 		gap: 10px;
 	}

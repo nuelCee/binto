@@ -80,7 +80,6 @@ export const ICONS = {
 	/** A traced outline with its editable points, like a pen tool. */
 	trace:
 		'<path d="M5 15c0-4.5 3-8.5 7-9.5s7 1.5 7 4.5-3 3.5-5 5-3.5 3.5-6 3.5S5 17.5 5 15z"/><rect class="dot" x="10.5" y="4" width="3" height="3" rx=".6"/><rect class="dot" x="17.5" y="8.5" width="3" height="3" rx=".6"/><rect class="dot" x="3.5" y="13.5" width="3" height="3" rx=".6"/>',
-	magnet: '<path d="M6 4.5h4v6.5a2 2 0 0 0 4 0V4.5h4V11a6 6 0 0 1-12 0z"/><path d="M6 8.5h4M14 8.5h4"/>',
 	/** Shrink to fit: corner marks closing in on the contents. */
 	fit: '<path d="M4 8.5V4h4.5M20 8.5V4h-4.5M4 15.5V20h4.5M20 15.5V20h-4.5"/><rect x="8.5" y="8.5" width="7" height="7" rx="1.5"/>'
 } as const;

@@ -299,3 +299,34 @@ describe('pegboards on the canvas', () => {
 		editor.removePegboard(board.id);
 	});
 });
+
+describe('setMagnets', () => {
+	it('gives every bin in the drawer magnet holes, new ones too, and takes them away again', () => {
+		editor.clear();
+		editor.setMagnets(false);
+		const first = editor.addBin({ x: 0, y: 0, w: 1, d: 1 })!;
+		editor.setMagnets(true);
+		expect(editor.layout.drawer.magnets).toBe(true);
+		expect(first.magnets).toBe(true);
+		expect(editor.addBin({ x: 1, y: 0, w: 1, d: 1 })!.magnets).toBe(true);
+		editor.setMagnets(false);
+		expect(editor.layout.drawer.magnets).toBeUndefined();
+		expect(editor.layout.bins.every((b) => !b.magnets)).toBe(true);
+	});
+
+	it('lowers a bin that the plate’s floor would lift past the drawer’s top', () => {
+		editor.clear();
+		editor.setMagnets(false);
+		const height = editor.layout.drawer.height;
+		editor.layout.drawer.height = 63;
+		const tall = editor.addBin({ x: 0, y: 0, w: 1, d: 1 })!;
+		tall.heightUnits = 9;
+		const short = editor.addBin({ x: 1, y: 0, w: 1, d: 1 })!;
+		editor.setMagnets(true);
+		expect(tall.heightUnits).toBe(8);
+		expect(short.heightUnits).toBe(3);
+		expect(editor.invalidBins).toEqual([]);
+		editor.setMagnets(false);
+		editor.layout.drawer.height = height;
+	});
+});

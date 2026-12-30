@@ -11,6 +11,11 @@ export interface Drawer {
 	 * centred as ever. None when not set.
 	 */
 	padding?: number;
+	/**
+	 * Magnets: holes for them under every bin, and matching ones in the baseplate, which gets a
+	 * floor to hold them (MAGNET.floor) that the bins then stand on. Absent, the bins and plate are plain.
+	 */
+	magnets?: boolean;
 }
 
 export type CutoutShape = 'rect' | 'circle' | 'outline';
@@ -52,10 +57,21 @@ export interface Cutout {
 	clearance?: number;
 	/** Where a traced outline came from, so it can be edited again. */
 	source?: TraceSource;
+	/**
+	 * A finger grip: the pocket widened across the tool, both sides (see grip.ts). Where it's
+	 * placed, in the cutout's own frame (mm from its centre, y down, before its rotation): the
+	 * middle to start with.
+	 */
+	grip?: Grip;
 	/** A name engraved in the pocket's floor, so what's missing can be told when it's out. */
 	label?: string;
 	/** Its name printed in a second filament, set flush into its engraving; absent, just engraved. */
 	twoColourLabel?: boolean;
+}
+
+export interface Grip {
+	x: number;
+	y: number;
 }
 
 /** A smoothed outline's amount and points (see `Cutout`), handed over with its outline and in the same frame. */
@@ -109,6 +125,7 @@ export interface Bin {
 	 */
 	heightUnits: number;
 	style: BinStyle;
+	/** Magnet holes under it: as its drawer has them (see `Drawer.magnets`), kept here for building it. */
 	magnets: boolean;
 	/** Number of divider walls along each axis (hollow bins only). */
 	dividersX: number;

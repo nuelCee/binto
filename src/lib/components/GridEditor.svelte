@@ -8,6 +8,7 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import { bodyCornerRadius, bodyHeight, computeGrid, cutoutLabelRow, labelBounds, labelCentre, labelRow, layerOf, onLayer, outOfBoundsBins, rectFromCells, seats, stackOn, tapeArea } from '#lib/gridfinity/layout.ts';
 	import { outlinePath } from '#lib/gridfinity/outline.ts';
+	import { cutoutOutline } from '#lib/geometry/client.ts';
 	import { addWall, binWalls, compartments, continuations, pickAll, drawStops, evenGrid, fitNew, extendEnd, insideSize, insideSpan, moveWall, moveWalls, pieceOf, roomBeside, wallAt, wallsOf, type Base, type Gap, type WallPick } from '#lib/gridfinity/walls.ts';
 	import { cutoutBox, snapBox, spacingGuides, type Box, type Guide } from '#lib/gridfinity/snap.ts';
 	import { BIN_CLEARANCE, BIN_LABEL, BIN_RADIUS, DIVIDER, GRID, STACKING_LIP, WALL } from '#lib/gridfinity/spec.ts';
@@ -2074,6 +2075,32 @@
 		return { x: origin.x + viewW - CARD_W - CARD_GAP, y: origin.y + CARD_GAP, maxH: viewH - 2 * CARD_GAP };
 	});
 
+	/**
+	 * Pockets with a finger grip, drawn as they're cut: the grip and the tool one outline, soft where
+	 * they meet. That outline is made where the pocket is (the geometry worker), so it's asked for
+	 * whenever such a cutout's shape changes, and kept by cutout id; until it's back, the tool is drawn alone.
+	 */
+	let gripped = $state<Record<string, { key: string; polys: Vec2[][] }>>({});
+	const asked = new Map<string, string>();
+	$effect(() => {
+		for (const dr of editor.project.drawers) {
+			for (const bin of dr.bins) {
+				for (const c of bin.cutouts) {
+					if (!c.grip) continue;
+					const shape = { shape: c.shape, width: c.width, height: c.height, cornerRadius: c.cornerRadius, clearance: c.clearance, grip: c.grip, outline: c.outline };
+					const key = JSON.stringify(shape);
+					if (asked.get(c.id) === key) continue;
+					asked.set(c.id, key);
+					const id = c.id;
+					cutoutOutline($state.snapshot(shape) as Cutout).then(
+						(polys) => asked.get(id) === key && (gripped[id] = { key, polys }),
+						() => {}
+					);
+				}
+			}
+		}
+	});
+
 	/** A cutout's extent in its own (unrotated) frame, including a traced tool's clearance. */
 	function localBounds(c: Cutout) {
 		if (c.shape === 'circle') {
@@ -2744,6 +2771,9 @@
 								>
 									{#if editingThis}
 										<OutlineEditLayer {u} clearance={c.clearance ?? 0} />
+									{:else if c.grip && gripped[c.id]}
+										<!-- With a finger grip: the pocket as it's cut, grip and tool one outline. -->
+										<path data-role="cutout" data-cutout={c.id} d={outlinePath(gripped[c.id].polys)} />
 									{:else if c.shape === 'circle'}
 										<circle data-role="cutout" data-cutout={c.id} r={c.width / 2} />
 									{:else if c.shape === 'outline'}

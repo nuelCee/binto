@@ -20,6 +20,7 @@ import {
 	cutoutFootprint,
 	findFreeSpot,
 	layerOf,
+	lowerToFit,
 	maxUnitsAt,
 	outOfBoundsBins,
 	seats,
@@ -91,6 +92,20 @@ function isProject(v: unknown): v is Project {
 	return !!p && typeof p === 'object' && p.version === 2 && Array.isArray(p.drawers) && p.drawers.length > 0;
 }
 
+/**
+ * Magnets are the drawer's choice, and its bins follow. A drawer saved before that, with magnet
+ * holes switched on bin by bin, has magnets if any of its bins had.
+ */
+function magnetsByDrawer(project: Project) {
+	for (const d of project.drawers) {
+		const turnedOn = d.drawer.magnets === undefined && d.bins.some((b) => b.magnets);
+		if (turnedOn) d.drawer.magnets = true;
+		for (const b of d.bins) b.magnets = !!d.drawer.magnets;
+		if (turnedOn) lowerToFit(d);
+	}
+	return project;
+}
+
 /** Nothing saved in this browser yet: a first visit. */
 let firstVisit = false;
 
@@ -98,6 +113,7 @@ function loadProject(): Project {
 	try {
 		const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
 		if (isProject(saved)) {
+			magnetsByDrawer(saved);
 			relayBins(saved);
 			relayRacks(saved);
 			relayHooks(saved);
@@ -106,7 +122,7 @@ function loadProject(): Project {
 		}
 		// Bring an older single-drawer layout onto the canvas as the first drawer.
 		const legacy = JSON.parse(localStorage.getItem(LEGACY_KEY) ?? 'null');
-		if (isLayout(legacy)) return { version: 2, drawers: [placeDrawer(legacy, 'Drawer 1')] };
+		if (isLayout(legacy)) return magnetsByDrawer({ version: 2, drawers: [placeDrawer(legacy, 'Drawer 1')] });
 		// A first visit starts on an empty drawer, for the getting-started walkthrough to fill, with
 		// an empty pegboard beside it: both things Binto makes are there to see from the start.
 		firstVisit = true;
@@ -582,8 +598,23 @@ class Editor {
 	/** A new bin of `rect` on a layer (the one being edited, by default). */
 	#newBin(rect: Rect, layer = this.layer): Bin {
 		const bin = createBin(rect, this.defaultHeight(baseFor(this.layout.bins, rect, layer) ?? 0));
+		bin.magnets = !!this.layout.drawer.magnets;
 		if (layer > 1) bin.layer = layer;
 		return bin;
+	}
+
+	/**
+	 * Magnets for the active drawer, or none: its baseplate and every bin in it get the holes. The
+	 * plate's floor raises the bins, so one that then reaches past the drawer's top is lowered to fit.
+	 */
+	setMagnets(on: boolean) {
+		const { drawer, bins } = this.layout;
+		if (!!drawer.magnets === on) return;
+		this.checkpoint();
+		if (on) drawer.magnets = true;
+		else delete drawer.magnets;
+		for (const bin of bins) bin.magnets = on;
+		if (on) lowerToFit(this.layout);
 	}
 
 	/** A rect drawn on the layer being edited, as wide as a stacked bin there must be. */
@@ -966,6 +997,7 @@ class Editor {
 			...structuredClone(src),
 			...spot,
 			id: uid(),
+			magnets: !!this.layout.drawer.magnets,
 			// (An imported one is as tall as its model is.)
 			heightUnits: src.model ? src.heightUnits : Math.min(src.heightUnits, Math.max(1, maxUnitsAt(this.layout.drawer, base, !!src.lip)))
 		};
@@ -1162,6 +1194,8 @@ class Editor {
 		cutout.x += dx * Math.cos(t) - dy * Math.sin(t);
 		cutout.y += dx * Math.sin(t) + dy * Math.cos(t);
 		Object.assign(cutout, { outline, width, height, clearance });
+		// Its finger grip stays where it was on the tool.
+		if (cutout.grip) cutout.grip = { x: cutout.grip.x - dx, y: cutout.grip.y - dy };
 		if (smoothed) Object.assign(cutout, { smoothing: smoothed.smoothing, points });
 		else {
 			delete cutout.smoothing;
@@ -1247,6 +1281,7 @@ class Editor {
 	openFile(data: unknown): boolean {
 		if (isProject(data)) {
 			this.checkpoint();
+			magnetsByDrawer(data);
 			relayBins(data);
 			relayRacks(data);
 			relayHooks(data);
@@ -1263,6 +1298,7 @@ class Editor {
 			this.checkpoint();
 			const { x, y } = this.#nextDrawerSpot();
 			const d = placeDrawer(data, this.#nextDrawerName(), x, y);
+			magnetsByDrawer({ version: 2, drawers: [d] });
 			this.project.drawers.push(d);
 			this.selectDrawer(d.id);
 			track('project_opened', { drawers: 1, pegboards: 0 });

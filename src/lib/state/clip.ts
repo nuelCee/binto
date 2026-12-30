@@ -53,6 +53,7 @@ function isCutout(v: unknown): v is Cutout {
 	}
 	v.cornerRadius = isNum(v.cornerRadius) ? v.cornerRadius : 0;
 	v.rotation = isNum(v.rotation) ? v.rotation : 0;
+	if (v.grip !== undefined && !(isObject(v.grip) && areNums(v.grip, ['x', 'y']))) delete v.grip;
 	// Where a traced shape came from is only kept whole: it's how its photo is found again.
 	if (v.source !== undefined && !(isObject(v.source) && typeof v.source.photoId === 'string' && isVec(v.source.center))) delete v.source;
 	return true;

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { parse } from 'opentype.js';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createBin, createCutout, createOutlineCutout } from '../gridfinity/factory';
-import { BIN_RADIUS, CUTOUT_CHAMFER, TOP_CHAMFER } from '../gridfinity/spec';
+import { BIN_RADIUS, CUTOUT_CHAMFER, GRIP, MAGNET, TOP_CHAMFER } from '../gridfinity/spec';
 import { creaseLines, toGeometry } from '../components/preview/toGeometry';
 import { createBuilder, type MeshData } from './build';
 
@@ -303,11 +303,102 @@ describe('traced outline cutouts', () => {
 	});
 });
 
+describe('a finger grip', () => {
+	const solidOf = ({ positions, indices }: MeshData) =>
+		new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: positions, triVerts: indices }));
+	const bin = { ...createBin({ x: 0, y: 0, w: 3, d: 2 }, 4), style: 'solid' as const };
+	// A 60 × 16 pocket lying along the bin, 10 deep, its grip across its middle.
+	const tool = { ...createCutout(bin, 'rect'), width: 60, height: 16, depth: 10, chamfer: false };
+	const gripped = { ...tool, grip: { x: 0, y: 0 } };
+
+	it('widens the pocket across the tool, both sides, down to the pocket’s floor', () => {
+		const plain = builder.bin({ ...bin, cutouts: [tool] });
+		const mesh = builder.bin({ ...bin, cutouts: [gripped] });
+		expect(tornEdges(mesh)).toBe(0);
+		const [a, b] = [solidOf(plain), solidOf(mesh)];
+		// Two sides of GRIP.width × GRIP.reach, 10 deep: less their rounded ends, and a little more where they run into the tool.
+		const cut = a.volume() - b.volume();
+		expect(cut).toBeGreaterThan(2 * GRIP.width * GRIP.reach * 10 * 0.75);
+		expect(cut).toBeLessThan(2 * GRIP.width * GRIP.reach * 10 * 1.15);
+		a.delete();
+		b.delete();
+	});
+
+	it('is one outline with the tool, the same either side of it', () => {
+		const polys = builder.cutoutOutline(gripped);
+		expect(polys).toHaveLength(1);
+		const ys = polys[0].map((p) => p[1]);
+		expect(Math.max(...ys)).toBeCloseTo(8 + GRIP.reach, 1);
+		expect(Math.min(...ys)).toBeCloseTo(-(8 + GRIP.reach), 1);
+		// The tool's own ends are where they were.
+		expect(Math.max(...polys[0].map((p) => p[0]))).toBeCloseTo(30, 1);
+	});
+});
+
 describe('baseplate geometry', () => {
 	it('fills the drawer at the size typed', () => {
 		const b = bounds(builder.baseplate({ width: 200, depth: 150, height: 50 }));
 		expect(b.size[0]).toBeCloseTo(200, 1);
 		expect(b.size[1]).toBeCloseTo(150, 1);
+	});
+});
+
+describe('a baseplate with magnets', () => {
+	// One cell, with a millimetre of plate round it: its centre is at (22, -22).
+	const drawer = { width: 44, depth: 44, height: 60, magnets: true };
+	const solidOf = ({ positions, indices }: MeshData) =>
+		new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: positions, triVerts: indices }));
+	/** How much of a 2 mm post from z0 to z1, `dx` and `dy` from the cell's centre, is plastic. */
+	const filled = (plate: MeshData, dx: number, dy: number, z0: number, z1: number) => {
+		const p = solidOf(plate);
+		const post = wasm.Manifold.cylinder(z1 - z0, 1, 1, 24).translate([22 + dx, -22 + dy, z0]);
+		const v = p.intersect(post).volume() / post.volume();
+		post.delete();
+		p.delete();
+		return v;
+	};
+
+	it('gets a floor that holds a magnet under each corner of the cell, open between them', () => {
+		const plate = builder.baseplate(drawer);
+		const plain = builder.baseplate({ ...drawer, magnets: false });
+		expect(tornEdges(plate)).toBe(0);
+		expect(bounds(plate).size[2]).toBeCloseTo(bounds(plain).size[2] + MAGNET.floor);
+		for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+			// The hole, from the floor's top down, and the skin left under it.
+			expect(filled(plate, sx * MAGNET.offset, sy * MAGNET.offset, MAGNET.floor - MAGNET.depth + 0.05, MAGNET.floor)).toBeLessThan(0.01);
+			expect(filled(plate, sx * MAGNET.offset, sy * MAGNET.offset, 0, MAGNET.floor - MAGNET.depth - 0.05)).toBeGreaterThan(0.99);
+			// The pad round it, for the bin's foot.
+			expect(filled(plate, sx * 16.5, sy * 16.5, 0, MAGNET.floor)).toBeGreaterThan(0.99);
+		}
+		// Open in the middle, and along the cell's walls between the pads.
+		expect(filled(plate, 0, 0, 0, MAGNET.floor)).toBeLessThan(0.01);
+		expect(filled(plate, 16, 0, 0, MAGNET.floor)).toBeLessThan(0.01);
+		expect(filled(plate, 0, 16, 0, MAGNET.floor)).toBeLessThan(0.01);
+	});
+
+	it('seats a bin on that floor, its magnets over the plate’s', () => {
+		const plate = solidOf(builder.baseplate(drawer));
+		const bin = solidOf(builder.bin({ ...createBin({ x: 0, y: 0, w: 1, d: 1 }, 3), magnets: true }));
+		const at = (z: number) => {
+			const placed = bin.translate([22, -22, z]);
+			const v = plate.intersect(placed).volume();
+			placed.delete();
+			return v;
+		};
+		expect(at(MAGNET.floor)).toBeLessThan(0.01);
+		expect(at(MAGNET.floor - 0.5)).toBeGreaterThan(1);
+		bin.delete();
+		plate.delete();
+	});
+
+	it('is cut into pieces whole, floor and all', async () => {
+		const { splitBaseplate } = await import('../gridfinity/split');
+		const wide = { width: 300, depth: 300, height: 60, magnets: true };
+		const pieces = splitBaseplate(wide, 246, 246);
+		for (const m of builder.baseplatePieces(wide, pieces)) {
+			expect(bounds(m).min[2]).toBeCloseTo(0);
+			expect(bounds(m).size[2]).toBeCloseTo(bounds(builder.baseplate(drawer)).size[2]);
+		}
 	});
 });
 

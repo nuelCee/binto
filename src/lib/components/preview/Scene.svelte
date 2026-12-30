@@ -5,7 +5,7 @@
 	import { BoxGeometry, Color, EdgesGeometry, Raycaster, Spherical, Vector2, Vector3, type DirectionalLight, type PerspectiveCamera } from 'three';
 	import type { OrbitControls as ThreeOrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 	import { binShape, buildBaseplate, buildBin, buildBinLabel, labelShape } from '#lib/geometry/client.ts';
-	import { binHeight, labelInlaid, layerOf, roundedSpots } from '#lib/gridfinity/layout.ts';
+	import { binHeight, labelInlaid, layerOf, plateFloor, roundedSpots } from '#lib/gridfinity/layout.ts';
 	import { BIN_CLEARANCE, GRID } from '#lib/gridfinity/spec.ts';
 	import type { Bin } from '#lib/gridfinity/types.ts';
 	import { editor } from '#lib/state/editor.svelte.ts';
@@ -170,7 +170,7 @@
 	// corner, +Y toward the back). The group rotates that into three.js's Y-up world.
 	// A stacked bin stands on the tops below it (one with nothing to stand on stays on the floor, in red).
 	function binPosition(bin: Bin): [number, number, number] {
-		return [grid.offsetX + (bin.x + bin.w / 2) * GRID, -(grid.offsetY + (bin.y + bin.d / 2) * GRID), editor.bases.get(bin.id) ?? 0];
+		return [grid.offsetX + (bin.x + bin.w / 2) * GRID, -(grid.offsetY + (bin.y + bin.d / 2) * GRID), plateFloor(drawer) + (editor.bases.get(bin.id) ?? 0)];
 	}
 
 	/** Layers above the one being edited fade back, so it can be seen; one pointed at comes up a little, to be picked. */

@@ -101,6 +101,14 @@
 			<button role="radio" aria-checked={drawer.corners === 'rounded'} onclick={() => setCorners('rounded')}>Rounded</button>
 		</div>
 	</div>
+	<!-- Magnets hold the bins down: holes for them under every bin, and in the baseplate to match. -->
+	<div class="legend-field">
+		<span class="legend" id="drawer-magnets-{drawer.id}">Magnets</span>
+		<div class="segmented" role="radiogroup" aria-labelledby="drawer-magnets-{drawer.id}">
+			<button role="radio" aria-checked={!drawer.drawer.magnets} onclick={() => editor.setMagnets(false)}>None</button>
+			<button role="radio" aria-checked={!!drawer.drawer.magnets} title="Holes for 6×2 mm magnets under every bin and in the baseplate" onclick={() => editor.setMagnets(true)}>6×2 mm</button>
+		</div>
+	</div>
 	<p class="note readout">{grid.cols} × {grid.rows} grid · bins up to {grid.maxHeightUnits * HEIGHT_UNIT} mm</p>
 
 	{#if editor.invalidBins.length}
