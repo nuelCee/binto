@@ -1,4 +1,4 @@
-# Binto: Gridfinity builder
+# Binto: Gridfinity generator
 
 Plan your drawers and pegboards, trace your tools from a photo, and print the bins, baseplates and holders that fit them. Lay out [Gridfinity](https://gridfinity.xyz) bins on each drawer's grid, hang bins and holders on IKEA Skådis boards, and send it all to your slicer. Everything runs in the browser.
 

@@ -47,8 +47,8 @@
 	import PrintPanel from './PrintPanel.svelte';
 	import Toast from './Toast.svelte';
 	import TipLayer from './TipLayer.svelte';
-	import AboutDialog from './AboutDialog.svelte';
 	import WelcomeDialog from './WelcomeDialog.svelte';
+	import { about } from '#lib/state/about.svelte.ts';
 	import PrivacyDialog from './PrivacyDialog.svelte';
 	import OnboardingCanvas from './OnboardingCanvas.svelte';
 	import OnboardingNote from './OnboardingNote.svelte';
@@ -583,7 +583,6 @@
 	// --- Opening and saving layout files
 
 	let fileInput: HTMLInputElement;
-	let aboutOpen = $state(false);
 	let privacyOpen = $state(false);
 	/** Reduced motion: the getting-started send-off is a quick fade. */
 	const still = new MediaQuery('prefers-reduced-motion: reduce');
@@ -3180,7 +3179,6 @@
 	{/if}
 	<OnboardingNote />
 	<PhotoTips />
-	<AboutDialog bind:open={aboutOpen} />
 	<WelcomeDialog onstart={frameGuide} />
 	<PrivacyDialog bind:open={privacyOpen} />
 	{#if drag?.kind === 'rotate'}
@@ -3320,7 +3318,7 @@
 			<MakerMenu
 				onopen={() => fileInput.click()}
 				onsave={saveLayout}
-				onabout={() => (aboutOpen = true)}
+				onabout={() => (about.open = true)}
 				onprivacy={() => (privacyOpen = true)}
 				ongettingstarted={() => (onboarding.show(), frameGuide())}
 				compact={tight}

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import clip from '#lib/assets/welcome.mp4';
 	import photo from '#lib/assets/welcome.jpg';
+	import { about } from '#lib/state/about.svelte.ts';
 	import { onboarding } from '#lib/state/onboarding.svelte.ts';
 	import { MediaQuery } from 'svelte/reactivity';
 	import MenuDialog from './MenuDialog.svelte';
@@ -9,8 +10,10 @@
 	 * A first visit's welcome: what Binto is, and Get started, which begins the guide (`onstart`
 	 * lets the canvas bring the drawer up close for it). Closed any other way, there's no guide
 	 * for now: it's in the app menu.
+	 * Someone who arrives at binto.studio/about reads About first: the welcome waits behind it.
 	 */
 	let { onstart }: { onstart?: () => void } = $props();
+	const open = $derived(onboarding.welcome && !about.open);
 
 	/** Reduced motion: the photo stays still. */
 	const still = new MediaQuery('prefers-reduced-motion: reduce');
@@ -21,7 +24,7 @@
 	 */
 	let playing = $state<string>();
 	$effect(() => {
-		if (!onboarding.welcome || still.current) return;
+		if (!open || still.current) return;
 		const stop = new AbortController();
 		let url: string | undefined;
 		fetch(clip, { signal: stop.signal })
@@ -38,14 +41,14 @@
 	});
 </script>
 
-<MenuDialog bind:open={() => onboarding.welcome, (open) => !open && onboarding.dismiss()} labelledby="welcome-title" unasked>
+<MenuDialog bind:open={() => open, (on) => !on && !about.open && onboarding.dismiss()} labelledby="welcome-title" unasked>
 	{#snippet title()}
 		<h2 id="welcome-title">Welcome to Binto</h2>
 	{/snippet}
 
 	<!-- What Binto makes, filmed: a real drawer, and a bin going into its place. Fetched only when the welcome shows. -->
 	<div class="art" role="img" aria-label="A hand setting an orange bin into a drawer of printed bins and tools">
-		{#if onboarding.welcome}
+		{#if open}
 			<video
 				src={playing}
 				poster={photo}

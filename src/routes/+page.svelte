@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AboutDialog from '#lib/components/AboutDialog.svelte';
 	import GridEditor from '#lib/components/GridEditor.svelte';
 	import Preview3D from '#lib/components/preview/Preview3D.svelte';
 	import SmallScreen from '#lib/components/SmallScreen.svelte';
@@ -6,6 +7,8 @@
 	import { photoIds } from '#lib/export/binto.ts';
 	import { pickAll, removePieces, wallsOf } from '#lib/gridfinity/walls.ts';
 	import { GRID } from '#lib/gridfinity/spec.ts';
+	import { about } from '#lib/state/about.svelte.ts';
+	import { ABOUT, HOME } from '#lib/head.ts';
 	import { editor } from '#lib/state/editor.svelte.ts';
 	import { holderEdit } from '#lib/state/holder-edit.svelte.ts';
 	import { outlineEdit } from '#lib/state/outline-edit.svelte.ts';
@@ -14,6 +17,7 @@
 	import { toast } from '#lib/state/toast.svelte.ts';
 	import { onMount } from 'svelte';
 	import { startAnalytics } from '#lib/analytics.ts';
+	import { leaveFirstHost } from '#lib/host.ts';
 	import { MediaQuery } from 'svelte/reactivity';
 
 	// --- The split between the 2D and 3D screens: draggable, and remembered in this browser.
@@ -55,6 +59,14 @@
 	onMount(() => {
 		navigator.storage?.persist?.().catch(() => {});
 	});
+
+	// The tab says which of Binto's two addresses it's on, as the About window opens and closes.
+	$effect(() => {
+		document.title = about.open ? ABOUT.title : HOME.title;
+	});
+
+	// Binto's first address sends people on to binto.studio (see host.ts).
+	onMount(() => void leaveFirstHost());
 
 	// Anonymous usage counts, once the page has settled (on the website only: see analytics.ts).
 	onMount(startAnalytics);
@@ -200,6 +212,9 @@
 </script>
 
 <svelte:window {onkeydown} {onpaste} />
+
+<!-- About Binto, at binto.studio/about: over the app, or over the phone's screen. -->
+<AboutDialog bind:open={() => about.open, (on) => (about.open = on)} />
 
 {#if small.current}
 	<SmallScreen />

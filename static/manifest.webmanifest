@@ -1,7 +1,7 @@
 {
-	"name": "Binto · Gridfinity builder",
+	"name": "Binto · Gridfinity generator",
 	"short_name": "Binto",
-	"description": "Plan your drawers and pegboards, trace your tools from a photo, and print the Gridfinity bins, baseplates and holders that fit them.",
+	"description": "Binto is a free Gridfinity generator. Plan your drawers and pegboards, trace your tools from a photo, and print the bins, baseplates and holders that fit them.",
 	"start_url": "/",
 	"scope": "/",
 	"display": "standalone",
